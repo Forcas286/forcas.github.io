@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赵梓皓 · AI 应用个人网站</title>
+<meta name="description" content="用 AI Agent 完成的两个项目：智能伴学系统 与 强化学习格斗游戏 AI。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0d12;          /* 页面底 · 蓝黑 */
+    --ink2:#10151d;         /* 抬高面板 */
+    --ink3:#161d28;         /* 更高面板 */
+    --line:#232b38;         /* 发丝线 */
+    --text:#edeae2;         /* 暖纸白 */
+    --muted:#98a1b0;        /* 石板灰 */
+    --faint:#6b7483;        /* 更弱的灰 */
+    --gold:#f0a202;         /* 奖励金 · 签名色 */
+    --gold-dim:#a3700a;
+    --green:#38c172;        /* 血条绿 · 胜利 */
+    --cyan:#5bb8c4;         /* 数据青 · 辅助 */
+    --mono:'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    --disp:'Space Grotesk', 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --body:'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--gold);color:var(--ink)}
+
+  a{color:inherit;text-decoration:none}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+  /* 顶部导航 */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(10,13,18,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .nav .brand{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--muted)}
+  .nav .brand b{color:var(--gold);font-weight:600}
+  .nav .links{display:flex;gap:26px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+  .nav .links a{color:var(--muted);transition:color .2s}
+  .nav .links a:hover{color:var(--text)}
+  @media(max-width:640px){.nav .links{display:none}}
+
+  /* HERO */
+  .hero{padding:96px 0 40px;position:relative;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(900px 500px at 78% -10%, rgba(240,162,2,.10), transparent 60%),
+               radial-gradient(700px 420px at 10% 0%, rgba(91,184,196,.08), transparent 60%);
+  }
+  .hero .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--gold);
+    text-transform:uppercase;margin-bottom:22px;display:flex;align-items:center;gap:12px;
+  }
+  .hero .eyebrow::before{content:"";width:32px;height:1px;background:var(--gold)}
+  .hero h1{
+    font-family:var(--disp);font-weight:700;font-size:clamp(34px,6vw,62px);
+    line-height:1.08;letter-spacing:-.02em;
+  }
+  .hero h1 .accent{color:var(--gold)}
+  .hero .lede{
+    margin-top:24px;max-width:620px;color:var(--muted);font-size:17px;
+  }
+  .hero .lede strong{color:var(--text);font-weight:500}
+
+  .hero .stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+  .stat{
+    flex:1 1 150px;min-width:140px;background:var(--ink2);
+    border:1px solid var(--line);border-radius:8px;padding:18px 20px;
+  }
+  .stat .num{font-family:var(--disp);font-weight:700;font-size:34px;line-height:1;letter-spacing:-.02em}
+  .stat .num.gold{color:var(--gold)}
+  .stat .num.green{color:var(--green)}
+  .stat .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--faint);margin-top:9px;text-transform:uppercase}
+
+  /* 训练曲线 · 签名元素 */
+  .curve-panel{
+    margin-top:56px;background:var(--ink2);border:1px solid var(--line);
+    border-radius:12px;padding:10px 8px 4px;
+  }
+  .curve-panel .cap{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px 4px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--faint);
+  }
+  .curve-panel .cap .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px}
+  svg{display:block;width:100%;height:auto}
+  .axis{stroke:var(--line);stroke-width:1}
+  .tick{font-family:var(--mono);font-size:11px;fill:var(--faint)}
+  .grid{stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 5}
+  .trace{
+    fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 6px rgba(240,162,2,.45));
+  }
+  .insight-band{fill:rgba(240,162,2,.08)}
+  .marker{fill:var(--ink2);stroke:var(--gold);stroke-width:1.5}
+  .marker-pulse{fill:var(--gold)}
+  .mlabel{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+  .mlabel b{fill:var(--gold);font-weight:600}
+  .insight-tag{font-family:var(--mono);font-size:10.5px;fill:var(--gold);letter-spacing:.05em}
+
+  /* 分区通用 */
+  .section{padding:76px 0;border-top:1px solid var(--line)}
+  .section .kicker{
+    font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--gold);
+    text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:12px;
+  }
+  .section .kicker::before{content:"";width:22px;height:1px;background:var(--gold)}
+  .section h2{
+    font-family:var(--disp);font-weight:700;font-size:clamp(26px,4vw,40px);
+    line-height:1.15;letter-spacing:-.015em;margin-bottom:14px;
+  }
+  .section .sub{color:var(--muted);max-width:640px;margin-bottom:44px}
+
+  /* Agent 卡片 */
+  .agent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media(max-width:760px){.agent-grid{grid-template-columns:1fr}}
+  .agent{
+    background:var(--ink2);border:1px solid var(--line);border-radius:12px;
+    padding:26px 26px 24px;position:relative;overflow:hidden;
+  }
+  .agent::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold)}
+  .agent .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+  .agent h3{font-family:var(--disp);font-weight:600;font-size:22px;margin:10px 0 4px;letter-spacing:-.01em}
+  .agent .role{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:16px}
+  .agent .row{display:flex;gap:10px;margin-top:12px;font-size:14.5px;color:var(--muted)}
+  .agent .row b{font-family:var(--mono);font-weight:500;color:var(--gold);flex-shrink:0;min-width:34px}
+
+  /* 终端日志 */
+  .term{
+    margin-top:44px;background:#0b0e14;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  }
+  .term .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .term .bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+  .term .body{padding:20px 22px;font-family:var(--mono);font-size:13.5px;line-height:1.9}
+  .term .ln{white-space:pre-wrap}
+  .term .prompt{color:var(--green)}
+  .term .user{color:var(--text)}
+  .term .ok{color:var(--green)}
+  .term .note{color:var(--faint)}
+
+  /* 项目详情 */
+  .project{padding:44px 0 0}
+  .project + .project{margin-top:8px}
+  .project-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .project-head .idx{font-family:var(--mono);font-size:13px;color:var(--gold)}
+  .project-head h3{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3.4vw,30px);letter-spacing:-.015em}
+  .project-head .sub{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:auto}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+  .flow .step{
+    background:var(--ink2);border:1px solid var(--line);border-radius:8px;
+    padding:12px 16px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;
+  }
+  .flow .step b{color:var(--text);font-weight:500}
+  .flow .arrow{color:var(--gold);font-family:var(--mono);align-self:center}
+
+  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+  @media(max-width:760px){.metric-grid{grid-template-columns:repeat(2,1fr)}}
+  .metric{
+    background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px;
+  }
+  .metric .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:8px}
+  .metric .v{font-family:var(--disp);font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+  .metric .v.gold{color:var(--gold)}
+  .metric .v.green{color:var(--green)}
+  .metric .s{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:6px}
+
+  /* 对比表 */
+  table{width:100%;border-collapse:collapse;margin-top:30px;font-size:14px}
+  thead th{
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:500;
+  }
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--ink3);color:var(--muted)}
+  tbody td:first-child{color:var(--text);font-family:var(--mono);font-size:12.5px}
+  tbody td b{color:var(--text);font-weight:600;font-family:var(--disp);letter-spacing:-.01em}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.win td:first-child{color:var(--gold)}
+
+  .note-callout{
+    margin-top:34px;background:linear-gradient(180deg, rgba(240,162,2,.09), rgba(240,162,2,.02));
+    border:1px solid rgba(240,162,2,.28);border-radius:12px;padding:24px 26px;
+  }
+  .note-callout .t{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+  .note-callout p{color:var(--muted);font-size:15px}
+  .note-callout p b{color:var(--text);font-weight:600}
+
+  /* 底部 */
+  .footer{padding:60px 0 80px;border-top:1px solid var(--line)}
+  .footer .who{font-family:var(--disp);font-weight:700;font-size:24px}
+  .footer .meta{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:10px;letter-spacing:.04em}
+  .footer .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .footer .stack span{
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    border:1px solid var(--line);border-radius:6px;padding:5px 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand">ZZH<span style="color:var(--faint)"> / </span><b>AI 应用作业</b></div>
+    <div class="links">
+      <a href="#agents">Agents</a>
+      <a href="#companion">伴学系统</a>
+      <a href="#rlfighter">RL-Fighter</a>
+      <a href="#results">成果</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">个人网站 · AI Agent 应用实录</div>
+    <h1>我用 AI Agent，<br>做出一个<span class="accent">会监督学习的伴学系统</span>，<br>和一个<span class="accent">会打拳皇的智能体</span>。</h1>
+    <p class="lede">
+      你好，我是 <strong>赵梓皓</strong>（AI1 班 · 2315404052）。这学期我用 AI Agent 完成了两个项目：
+      一个用通义千问多模态模型批改作业的<strong>智能伴学系统</strong>，一个用深度强化学习从零学会击败 Boss 的
+      <strong>格斗游戏 AI</strong>。下面是过程、方法和结果。
+    </p>
+
+    <div class="stats">
+      <div class="stat"><div class="num gold" data-count="2" data-suffix="">2</div><div class="lbl">个完整项目</div></div>
+      <div class="stat"><div class="num gold" data-count="2" data-suffix="">2</div><div class="lbl">类 AI Agent</div></div>
+      <div class="stat"><div class="num green" data-count="100" data-suffix="%">100%</div><div class="lbl">像素版最终胜率</div></div>
+      <div class="stat"><div class="num green" data-count="99" data-suffix="%">99%</div><div class="lbl">特征版最终胜率</div></div>
+    </div>
+
+    <!-- 签名元素：训练曲线 -->
+    <div class="curve-panel">
+      <div class="cap">
+        <span><span class="dot"></span>RL-Fighter · 像素图像版 · 胜率 vs 训练局数</span>
+        <span>1000 episodes · RTX 4070</span>
+      </div>
+      <svg viewBox="0 0 900 320" role="img" aria-label="训练曲线：像素图像版智能体胜率随训练局数上升，在第270到330局间从4%跃升至84%">
+        <!-- 网格与坐标轴 -->
+        <line class="grid" x1="40" y1="280" x2="880" y2="280"/>
+        <line class="grid" x1="40" y1="215" x2="880" y2="215"/>
+        <line class="grid" x1="40" y1="150" x2="880" y2="150"/>
+        <line class="grid" x1="40" y1="85" x2="880" y2="85"/>
+        <line class="grid" x1="40" y1="20" x2="880" y2="20"/>
+        <line class="axis" x1="40" y1="280" x2="880" y2="280"/>
+        <line class="axis" x1="40" y1="20" x2="40" y2="280"/>
+        <text class="tick" x="40" y="300">0</text>
+        <text class="tick" x="250" y="300">250</text>
+        <text class="tick" x="460" y="300">500</text>
+        <text class="tick" x="670" y="300">750</text>
+        <text class="tick" x="880" y="300" text-anchor="end">1000</text>
+        <text class="tick" x="32" y="284" text-anchor="end">0%</text>
+        <text class="tick" x="32" y="219" text-anchor="end">25%</text>
+        <text class="tick" x="32" y="154" text-anchor="end">50%</text>
+        <text class="tick" x="32" y="89" text-anchor="end">75%</text>
+        <text class="tick" x="32" y="24" text-anchor="end">100%</text>
+
+        <!-- 顿悟高亮区 -->
+        <rect class="insight-band" x="267" y="20" width="60" height="260"/>
+
+        <!-- 训练曲线 -->
+        <path class="trace" id="trace" d="M 40 280 L 124 277 L 208 275 L 267 270 L 284 228 L 301 150 L 309 98 L 316 62 L 326 41 L 368 23 L 460 20 L 880 20"/>
+
+        <!-- 里程碑点 -->
+        <circle class="marker" cx="301" cy="150" r="5"/>
+        <circle class="marker" cx="316" cy="62" r="5"/>
+        <circle class="marker" cx="368" cy="23" r="5"/>
+        <circle class="marker-pulse" cx="301" cy="150" r="2.2"/>
+        <circle class="marker-pulse" cx="316" cy="62" r="2.2"/>
+        <circle class="marker-pulse" cx="368" cy="23" r="2.2"/>
+
+        <text class="mlabel" x="308" y="168">Ep <b>311</b> · 50%</text>
+        <text class="mlabel" x="323" y="50">Ep <b>328</b> · 84%</text>
+        <text class="mlabel" x="375" y="16">Ep <b>390</b> · 100%</text>
+
+        <text class="insight-tag" x="297" y="240">← 顿悟：60 局内 4% → 84%</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- AGENTS -->
+<section class="section" id="agents">
+  <div class="wrap">
+    <div class="kicker">01 · 我用了哪些 Agent</div>
+    <h2>两个 Agent，各司其职</h2>
+    <p class="sub">这次作业的核心问题是「用了什么 AI」。我实际用到了两类 Agent：一个负责<strong>写代码、调参、把项目做出来</strong>，另一个负责<strong>看懂作业、批改、出题</strong>。</p>
+
+    <div class="agent-grid">
+      <div class="agent">
+        <div class="tag">Agent 01 · 编程</div>
+        <h3>Claude Code</h3>
+        <div class="role">需求分析 · 架构设计 · 编码 · 调试 · 强化学习调参</div>
+        <div class="row"><b>做</b><span>和我一起从零搭建两个项目：设计系统架构、编写 Pygame / Gymnasium 游戏代码、实现 Double DQN 与 RAG 检索、排查报错。</span></div>
+        <div class="row"><b>效</b><span>两个项目从想法到可运行。调参从 V1（Q 值发散）收敛到 V3，像素版智能体最终胜率 100%。</span></div>
+      </div>
+      <div class="agent">
+        <div class="tag">Agent 02 · 多模态</div>
+        <h3>通义千问（Qwen）多模态模型</h3>
+        <div class="role">作业批改 · 错题识别 · 同类题生成</div>
+        <div class="row"><b>做</b><span>通过 API 接入伴学系统，识别学生作业图像、判断对错；针对错题在 RAG 库里检索，并生成同类巩固题。</span></div>
+        <div class="row"><b>效</b><span>作业实现自动批改，错题自动入库形成闭环，学生能针对性查漏补缺。</span></div>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i><span>claude — 一次真实的协作记录（节选）</span></div>
+      <div class="body">
+        <div class="ln"><span class="prompt">$</span> <span class="user">帮我实现 Double DQN，动作空间 6 种</span></div>
+        <div class="ln"><span class="ok">✓</span> 已生成 dqn.py · Dueling 架构（256 → 128 → 64）</div>
+        <div class="ln" style="margin-top:8px"><span class="prompt">$</span> <span class="user">训练时 Q 值发散到 2.0+ 了，怎么办？</span></div>
+        <div class="ln"><span class="ok">✓</span> 建议 γ 从 0.99 降到 0.95，Target 同步从 2000 步调到 500 步</div>
+        <div class="ln" style="margin-top:8px"><span class="prompt">$</span> <span class="user">像素版收敛太慢</span></div>
+        <div class="ln"><span class="ok">✓</span> 换成 CNN 端到端提取特征，Batch 降到 32，梯度裁剪 max_norm=10</div>
+        <div class="ln" style="margin-top:8px"><span class="prompt">$</span> <span class="user">胜率卡在 84%，还能提升吗？</span></div>
+        <div class="ln"><span class="ok">✓</span> 调整 ε 衰减节奏，Ep 390 达到 100%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 项目一：伴学系统 -->
+<section class="section" id="companion">
+  <div class="wrap">
+    <div class="kicker">02 · 项目一</div>
+    <h2>智能伴学系统</h2>
+    <p class="sub">和同学合作完成。目标是做一个能「监督学习、自动批改、对症出题」的学习闭环，Agent（通义千问多模态模型）是其中的核心引擎。</p>
+
+    <div class="flow">
+      <div class="step"><b>摄像头监督</b> 学习状态</div>
+      <span class="arrow">→</span>
+      <div class="step"><b>通义千问多模态</b> 批改作业</div>
+      <span class="arrow">→</span>
+      <div class="step">错题 <b>上传 RAG 数据库</b></div>
+      <span class="arrow">→</span>
+      <div class="step"><b>AI 生成同类题</b> 巩固知识</div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric"><div class="k">监督</div><div class="v">摄像头</div><div class="s">学习过程实时监督</div></div>
+      <div class="metric"><div class="k">批改</div><div class="v gold">多模态</div><div class="s">通义千问 API 判对错</div></div>
+      <div class="metric"><div class="k">错题</div><div class="v gold">RAG</div><div class="s">错误记录向量入库</div></div>
+      <div class="metric"><div class="k">巩固</div><div class="v green">AI 出题</div><div class="s">按错题生成同类题</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 项目二：RL-Fighter -->
+<section class="section" id="rlfighter">
+  <div class="wrap">
+    <div class="kicker">03 · 项目二</div>
+    <h2>RL-Fighter · 会打拳皇的 AI</h2>
+    <p class="sub">基于深度强化学习的 2D 格斗游戏 AI。用 Double DQN + Dueling Network，训练智能体从完全随机开始，逐步学会走位、防御、把握时机，最终稳定击败一个会「看血量切换策略」的多策略 Boss。</p>
+
+    <div class="project">
+      <div class="project-head">
+        <span class="idx">§ 环境</span>
+        <h3>2D 格斗游戏</h3>
+        <span class="sub">Pygame · Gymnasium</span>
+      </div>
+      <div class="flow">
+        <div class="step"><b>6 种动作</b> 左 / 右 / 跳 / 轻攻 8HP / 重攻 15HP / 防御</div>
+        <div class="step"><b>帧数据</b> duration · cooldown · stun · 无敌帧</div>
+        <div class="step"><b>多策略 Boss</b> 激进 / 防守 / 反击 / 均衡</div>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <span class="idx">§ 算法</span>
+        <h3>Double DQN + Dueling Network</h3>
+        <span class="sub">Experience Replay · CNN</span>
+      </div>
+      <div class="flow">
+        <div class="step"><b>Double DQN</b> 目标网络抑制过估计</div>
+        <div class="step"><b>Dueling</b> V(s) 与 A(s,a) 分离</div>
+        <div class="step"><b>Replay</b> 50K 缓冲区打破相关性</div>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <span class="idx">§ 两种方案</span>
+        <h3>手工特征 vs 端到端像素</h3>
+        <span class="sub">同一算法，两种输入</span>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric"><div class="k">方案 A · 特征</div><div class="v green">99%</div><div class="s">14 维向量 · 全连接 · 66 分钟</div></div>
+        <div class="metric"><div class="k">方案 B · 像素</div><div class="v green">100%</div><div class="s">84×84 灰度 · CNN · 3.6 小时</div></div>
+        <div class="metric"><div class="k">参数量</div><div class="v">~50K</div><div class="s">vs ~1.6M</div></div>
+        <div class="metric"><div class="k">单局耗时</div><div class="v">2.6s</div><div class="s">vs 12.8s / episode</div></div>
+      </div>
+    </div>
+
+    <div class="note-callout">
+      <div class="t">✧ 像素版的「顿悟」</div>
+      <p>方案 B 在 <b>Ep 270 → 330</b> 的 60 局内，胜率从 <b>4% 一跃到 84%</b>——CNN 在积累足够经验后突然学会了有效的图像特征表示，Q 网络发现了距离、动作、血条位置这些关键视觉模式。这是 DQN 的经典现象，也证明了：<b>即便没有任何手工特征，网络也能从原始像素里提炼出有效策略</b>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 成果 -->
+<section class="section" id="results">
+  <div class="wrap">
+    <div class="kicker">04 · 成果与调参</div>
+    <h2>效果，用数据说话</h2>
+    <p class="sub">两个项目都有可量化的结果。强化学习项目我完整记录了两种方案的训练过程，以及用 Claude Code 调参从发散到收敛的迭代。</p>
+
+    <table>
+      <thead>
+        <tr><th>指标</th><th>特征向量版</th><th>像素图像版</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>最终评估胜率</td><td><b>99.0%</b></td><td><b>100.0%</b></td></tr>
+        <tr><td>训练总耗时</td><td><b>66 分钟</b></td><td><b>214 分钟</b></td></tr>
+        <tr><td>50% 胜率节点</td><td>Ep 210</td><td>Ep 311</td></tr>
+        <tr><td>80% 胜率节点</td><td>Ep 286</td><td>Ep 328</td></tr>
+        <tr><td>100% 胜率节点</td><td>Ep 450</td><td>Ep 390</td></tr>
+        <tr><td>Loss 稳定值</td><td>0.010–0.015</td><td>0.006–0.009</td></tr>
+        <tr><td>网络参数量</td><td>~50K</td><td>~1.6M</td></tr>
+        <tr class="win"><td>是否需要特征工程</td><td>✓ 需要</td><td>✗ 不需要</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note-callout">
+      <div class="t">调参历程（Claude Code 辅助）</div>
+      <p>
+        <b>V1</b> γ=0.99 · lr=5e-4 · Target=2000 —— Q 值发散到 2.0+<br>
+        <b>V2</b> γ=0.99 · lr=2e-4 · Target=2000 —— 仍不稳定<br>
+        <b>V3</b> γ=0.95 · lr=2e-4 · Target=500 —— 稳定收敛<br>
+        <b>Final</b> γ=0.95 · lr=2e-4 · Target=500 · Batch 256/32 —— 胜率 99% / 100%
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="who">赵梓皓</div>
+    <div class="meta">AI1 班 · 2315404052 · AI 应用个人网站作业 · 2025</div>
+    <div class="stack">
+      <span>Claude Code</span>
+      <span>通义千问 多模态 API</span>
+      <span>PyTorch 2.6</span>
+      <span>CUDA 12.4</span>
+      <span>Double DQN</span>
+      <span>Dueling Network</span>
+      <span>RAG</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 训练曲线绘制动画
+  (function(){
+    var trace = document.getElementById('trace');
+    var len = trace.getTotalLength();
+    trace.style.strokeDasharray = len;
+    trace.style.strokeDashoffset = len;
+    trace.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)';
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce){ trace.style.strokeDashoffset = 0; }
+
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          trace.style.strokeDashoffset = 0;
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:.4});
+    io.observe(document.querySelector('.curve-panel'));
+  })();
+
+  // 数字计数动画
+  (function(){
+    var els = document.querySelectorAll('[data-count]');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function run(el){
+      var target = parseInt(el.getAttribute('data-count'),10);
+      var suffix = el.getAttribute('data-suffix')||'';
+      var dur = 1200, start = null;
+      function step(ts){
+        if(!start) start = ts;
+        var p = Math.min((ts-start)/dur, 1);
+        var eased = 1 - Math.pow(1-p, 3);
+        var val = Math.round(target * eased);
+        el.textContent = val + suffix;
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ run(e.target); io.unobserve(e.target); }
+      });
+    }, {threshold:.6});
+    els.forEach(function(el){
+      if(reduce){ return; }
+      io.observe(el);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Python 虚拟环境
+.venv/
+
+# IDE
+.idea/
+
+# 临时提取文件
+_ppt_text.txt
+_ppt_media/
+
+# Python 缓存
+__pycache__/
+*.pyc
