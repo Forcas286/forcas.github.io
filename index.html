@@ -228,7 +228,6 @@
       <a href="#agents">Agents</a>
       <a href="#companion">伴学系统</a>
       <a href="#rlfighter">RL-Fighter</a>
-      <a href="#results">成果</a>
     </div>
   </div>
 </nav>
@@ -363,6 +362,11 @@
       <div class="metric"><div class="k">错题</div><div class="v gold">RAG</div><div class="s">错误记录向量入库</div></div>
       <div class="metric"><div class="k">巩固</div><div class="v green">AI 出题</div><div class="s">按错题生成同类题</div></div>
     </div>
+
+    <div class="note-callout">
+      <div class="t">成果 · 效果</div>
+      <p>打通了「<b>监督 → 批改 → 纠错 → 巩固</b>」的完整学习闭环：作业由多模态模型<b>自动批改</b>，错题<b>自动沉淀</b>成个人错题库，下次学习时 AI <b>针对错题生成同类题</b>，让学生把时间花在薄弱点上。</p>
+    </div>
   </div>
 </section>
 
@@ -417,41 +421,6 @@
     <div class="note-callout">
       <div class="t">✧ 像素版的「顿悟」</div>
       <p>方案 B 在 <b>Ep 270 → 330</b> 的 60 局内，胜率从 <b>4% 一跃到 84%</b>——CNN 在积累足够经验后突然学会了有效的图像特征表示，Q 网络发现了距离、动作、血条位置这些关键视觉模式。这是 DQN 的经典现象，也证明了：<b>即便没有任何手工特征，网络也能从原始像素里提炼出有效策略</b>。</p>
-    </div>
-  </div>
-</section>
-
-<!-- 成果 -->
-<section class="section" id="results">
-  <div class="wrap">
-    <div class="kicker">04 · 成果与调参</div>
-    <h2>效果，用数据说话</h2>
-    <p class="sub">两个项目都有可量化的结果。强化学习项目我完整记录了两种方案的训练过程，以及用 Claude Code 调参从发散到收敛的迭代。</p>
-
-    <table>
-      <thead>
-        <tr><th>指标</th><th>特征向量版</th><th>像素图像版</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>最终评估胜率</td><td><b>99.0%</b></td><td><b>100.0%</b></td></tr>
-        <tr><td>训练总耗时</td><td><b>66 分钟</b></td><td><b>214 分钟</b></td></tr>
-        <tr><td>50% 胜率节点</td><td>Ep 210</td><td>Ep 311</td></tr>
-        <tr><td>80% 胜率节点</td><td>Ep 286</td><td>Ep 328</td></tr>
-        <tr><td>100% 胜率节点</td><td>Ep 450</td><td>Ep 390</td></tr>
-        <tr><td>Loss 稳定值</td><td>0.010–0.015</td><td>0.006–0.009</td></tr>
-        <tr><td>网络参数量</td><td>~50K</td><td>~1.6M</td></tr>
-        <tr class="win"><td>是否需要特征工程</td><td>✓ 需要</td><td>✗ 不需要</td></tr>
-      </tbody>
-    </table>
-
-    <div class="note-callout">
-      <div class="t">调参历程（Claude Code 辅助）</div>
-      <p>
-        <b>V1</b> γ=0.99 · lr=5e-4 · Target=2000 —— Q 值发散到 2.0+<br>
-        <b>V2</b> γ=0.99 · lr=2e-4 · Target=2000 —— 仍不稳定<br>
-        <b>V3</b> γ=0.95 · lr=2e-4 · Target=500 —— 稳定收敛<br>
-        <b>Final</b> γ=0.95 · lr=2e-4 · Target=500 · Batch 256/32 —— 胜率 99% / 100%
-      </p>
     </div>
   </div>
 </section>
