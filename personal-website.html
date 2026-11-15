@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>赵梓皓 · AI 应用个人网站</title>
-<meta name="description" content="用 AI Agent 完成的两个项目：智能伴学系统 与 强化学习格斗游戏 AI。">
+<title>赵梓皓 · Personal Website</title>
+<meta name="description" content="三个 AI 项目：智能伴学系统、强化学习格斗游戏 AI，以及从零实现 XOR 的多层感知机。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -204,6 +204,26 @@
   .note-callout p{color:var(--muted);font-size:15px}
   .note-callout p b{color:var(--text);font-weight:600}
 
+  /* 双框架代码对比 */
+  .code-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+  @media(max-width:900px){.code-compare{grid-template-columns:1fr}}
+  .code-card{background:#0b0e14;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .code-card .bar{
+    display:flex;align-items:center;gap:8px;padding:12px 16px;
+    border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--faint);
+  }
+  .code-card .bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .code-card .bar i:nth-child(1){background:#ff5f57}
+  .code-card .bar i:nth-child(2){background:#febc2e}
+  .code-card .bar i:nth-child(3){background:#28c840}
+  .code-card .bar span{margin-left:4px}
+  .code-card .body{max-height:620px;overflow:auto;padding:20px 22px}
+  .code-card pre{
+    font-family:var(--mono);font-size:12.5px;line-height:1.75;
+    color:var(--muted);tab-size:2;
+  }
+  .code-card code{font:inherit}
+
   /* 底部 */
   .footer{padding:60px 0 80px;border-top:1px solid var(--line)}
   .footer .who{font-family:var(--disp);font-weight:700;font-size:24px}
@@ -223,28 +243,29 @@
 
 <nav class="nav">
   <div class="wrap">
-    <div class="brand">ZZH<span style="color:var(--faint)"> / </span><b>AI 应用作业</b></div>
+    <div class="brand">ZZH<span style="color:var(--faint)"> / </span><b>Personal Website</b></div>
     <div class="links">
       <a href="#agents">Agents</a>
       <a href="#companion">伴学系统</a>
       <a href="#rlfighter">RL-Fighter</a>
+      <a href="#mlp">MLP / XOR</a>
     </div>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">个人网站 · AI Agent 应用实录</div>
-    <h1>我用 AI Agent，<br>做出一个<span class="accent">会监督学习的伴学系统</span>，<br>和一个<span class="accent">会打拳皇的智能体</span>。</h1>
+    <div class="eyebrow">Personal Website · AI Agent 应用实录</div>
+    <h1>我用 AI Agent，<br>做出一个<span class="accent">会监督学习的伴学系统</span>，<br>和一个<span class="accent">会打拳皇的智能体</span>，<br>也从零训练一个<span class="accent">会算异或的 MLP</span>。</h1>
     <p class="lede">
-      你好，我是 <strong>赵梓皓</strong>（AI1 班 · 2315404052）。这学期我用 AI Agent 完成了两个项目：
+      你好，我是 <strong>赵梓皓</strong>（AI1 班 · 2315404052）。这学期我完成了三个 AI 项目：
       一个用通义千问多模态模型批改作业的<strong>智能伴学系统</strong>，一个用深度强化学习从零学会击败 Boss 的
-      <strong>格斗游戏 AI</strong>。下面是过程、方法和结果。
+      <strong>格斗游戏 AI</strong>，还用 TensorFlow 与 PyTorch 各实现了一次<strong>多层感知机</strong>。下面是过程、方法和结果。
     </p>
 
     <div class="stats">
-      <div class="stat"><div class="num gold" data-count="2" data-suffix="">2</div><div class="lbl">个完整项目</div></div>
-      <div class="stat"><div class="num gold" data-count="2" data-suffix="">2</div><div class="lbl">类 AI Agent</div></div>
+      <div class="stat"><div class="num gold" data-count="3" data-suffix="">3</div><div class="lbl">个完整项目</div></div>
+      <div class="stat"><div class="num gold" data-count="2" data-suffix="">2</div><div class="lbl">套 MLP 实现</div></div>
       <div class="stat"><div class="num green" data-count="100" data-suffix="%">100%</div><div class="lbl">像素版最终胜率</div></div>
       <div class="stat"><div class="num green" data-count="99" data-suffix="%">99%</div><div class="lbl">特征版最终胜率</div></div>
     </div>
@@ -425,10 +446,153 @@
   </div>
 </section>
 
+<!-- 项目三：MLP -->
+<section class="section" id="mlp">
+  <div class="wrap">
+    <div class="kicker">04 · 项目三</div>
+    <h2>MLP · 从零学会 XOR</h2>
+    <p class="sub">不使用现成的神经网络层，手动定义权重与偏置，用一个单隐藏层 MLP 学会非线性任务「异或」。同一套数学与训练逻辑，分别在 TensorFlow 和 PyTorch 中完整实现。</p>
+
+    <div class="project">
+      <div class="project-head">
+        <span class="idx">§ 任务</span>
+        <h3>为什么 XOR 不能靠一条直线解决</h3>
+        <span class="sub">4 条样本 · 2 分类</span>
+      </div>
+      <div class="flow">
+        <div class="step"><b>00</b> → 0</div>
+        <div class="step"><b>01</b> → 1</div>
+        <div class="step"><b>10</b> → 1</div>
+        <div class="step"><b>11</b> → 0</div>
+      </div>
+      <p class="sub" style="margin-bottom:0">四个点无法用一条直线把 0 和 1 分开，因此线性模型不够。加入隐藏层后，网络可以把输入映射到新的特征空间，再完成分类。</p>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <span class="idx">§ 结构</span>
+        <h3>2 → 2 → 1 的极简网络</h3>
+        <span class="sub">Sigmoid · BCE · Adam</span>
+      </div>
+      <div class="flow">
+        <div class="step"><b>输入层</b> x₁ / x₂</div>
+        <span class="arrow">→</span>
+        <div class="step"><b>隐藏层</b> 2 个神经元 + Sigmoid</div>
+        <span class="arrow">→</span>
+        <div class="step"><b>输出层</b> 1 个概率值</div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric"><div class="k">训练样本</div><div class="v">4</div><div class="s">完整 XOR 真值表</div></div>
+        <div class="metric"><div class="k">隐藏单元</div><div class="v gold">2</div><div class="s">足以表达非线性边界</div></div>
+        <div class="metric"><div class="k">迭代次数</div><div class="v">300</div><div class="s">Adam · lr = 0.03</div></div>
+        <div class="metric"><div class="k">最终输出</div><div class="v green">4 / 4</div><div class="s">[0, 1, 1, 0]</div></div>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <span class="idx">§ 双框架</span>
+        <h3>同一套逻辑，两种写法</h3>
+        <span class="sub">TensorFlow vs PyTorch</span>
+      </div>
+      <p class="sub" style="margin-bottom:0">两边都从同一组初始参数出发，前向传播、Sigmoid 激活、二元交叉熵损失和 Adam 更新完全对应；差异主要在自动求导的调用方式。</p>
+
+      <div class="code-compare">
+        <div class="code-card">
+          <div class="bar"><i></i><i></i><i></i><span>Tensorflow.py</span></div>
+          <div class="body">
+<pre><code>import tensorflow as tf
+tf.keras.backend.set_floatx("float64")
+# ① 张量：x 有4行样本、每行2个输入 x₁、x₂
+x = tf.constant([[0.,0.],[0.,1.],[1.,0.],[1.,1.]])
+# target 每行1个正确答案：00→0，01→1，10→1，11→0
+target = tf.constant([[0.],[1.],[1.],[0.]])
+
+# ② 模型参数：W、v 是连接权重；b 是偏置
+W = tf.Variable([[2.,-2.],[-2.,2.]])  # 2输入→2隐藏
+b_hidden = tf.Variable([-1.,-1.])
+v = tf.Variable([[3.],[3.]])         # 2隐藏→1输出
+b_output = tf.Variable([-2.5])
+parameters = [W, b_hidden, v, b_output]
+
+optimizer = tf.keras.optimizers.Adam(learning_rate=0.03)
+for epoch in range(1, 301):
+  with tf.GradientTape() as tape:
+    hidden = tf.sigmoid(tf.matmul(x,W)+b_hidden)  # 2个隐藏值
+    logits = tf.matmul(hidden,v)+b_output  # 1个原始输出分数
+
+    # ③ 损失：比较原始分数 logits 与正确答案 target
+    loss = tf.reduce_mean(
+      tf.nn.sigmoid_cross_entropy_with_logits(
+        labels=target, logits=logits))
+
+  # ④ 自动求梯度：每个参数稍变会怎样影响损失？
+  gradients = tape.gradient(loss, parameters)
+
+  # ⑤ 更新参数：Adam 按梯度改变 W、b、v
+  optimizer.apply_gradients(zip(gradients, parameters))
+
+hidden = tf.sigmoid(tf.matmul(x,W)+b_hidden)
+prob = tf.sigmoid(tf.matmul(hidden,v)+b_output)  # 0～1概率
+print(tf.cast(prob >= 0.5, tf.int32).numpy().ravel())</code></pre>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="bar"><i></i><i></i><i></i><span>Pytorch.py</span></div>
+          <div class="body">
+<pre><code>import torch
+import torch.nn.functional as F
+torch.set_default_dtype(torch.float64)
+# ① 张量：x 有4行样本、每行2个输入 x₁、x₂
+x = torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]])
+# target 每行1个正确答案：00→0，01→1，10→1，11→0
+target = torch.tensor([[0.],[1.],[1.],[0.]])
+
+# ② 模型参数：Parameter 表示这些数可由训练更新
+W = torch.nn.Parameter(torch.tensor([[2.,-2.],[-2.,2.]]))
+b_hidden = torch.nn.Parameter(torch.tensor([-1.,-1.]))
+v = torch.nn.Parameter(torch.tensor([[3.],[3.]]))
+b_output = torch.nn.Parameter(torch.tensor([-2.5]))
+parameters = [W, b_hidden, v, b_output]
+
+optimizer = torch.optim.Adam(parameters, lr=0.03)
+for epoch in range(1, 301):
+  optimizer.zero_grad(set_to_none=True)  # 清旧梯度
+  hidden = torch.sigmoid(x @ W + b_hidden)  # 2个隐藏值
+  logits = hidden @ v + b_output  # 1个原始输出分数
+
+  # ③ 损失：比较原始分数 logits 与正确答案 target
+  loss = F.binary_cross_entropy_with_logits(
+    logits, target)
+
+  # ④ 自动求梯度：把各参数的梯度写入 .grad
+  loss.backward()
+
+  # ⑤ 更新参数：Adam 读取梯度并改变参数
+  optimizer.step()
+
+with torch.no_grad():
+  hidden = torch.sigmoid(x @ W + b_hidden)
+  prob = torch.sigmoid(hidden @ v + b_output)  # 0～1概率
+  print((prob >= 0.5).int().flatten().tolist())</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-callout">
+      <div class="t">✧ 结果与意义</div>
+      <p>两套实现都输出 <b>[0, 1, 1, 0]</b>，与 XOR 真值表一致。这个项目把神经网络训练拆成了五步：<b>张量输入 → 前向传播 → 计算损失 → 自动求导 → 更新参数</b>。即使只有 2 个隐藏神经元，网络也能借助非线性激活突破线性分类的限制。</p>
+    </div>
+  </div>
+</section>
+
 <footer class="footer">
   <div class="wrap">
     <div class="who">赵梓皓</div>
-    <div class="meta">AI1 班 · 2315404052 · AI 应用个人网站作业 · 2025</div>
+    <div class="meta">AI1 班 · 2315404052 · Personal Website · 2025</div>
     <div class="stack">
       <span>Claude Code</span>
       <span>通义千问 多模态 API</span>
@@ -437,6 +601,8 @@
       <span>Double DQN</span>
       <span>Dueling Network</span>
       <span>RAG</span>
+      <span>TensorFlow</span>
+      <span>MLP</span>
     </div>
   </div>
 </footer>
