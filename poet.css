@@ -9,7 +9,8 @@
   letter-spacing: -.055em;
 }
 
-.poet-intro > p:last-child { max-width: 38em; color: var(--muted); }
+.poet-intro > p:not(.project-type) { max-width: 38em; color: var(--muted); }
+.poet-architecture-link { display: inline-block; margin-top: .65rem; color: var(--gold); font-size: .9rem; }
 
 .poet-workbench {
   display: grid;
@@ -149,6 +150,25 @@
 .draft-poem p { letter-spacing: .055em; }
 .poet-experiment { max-width: 46rem; margin-top: 1rem; font-variant-numeric: tabular-nums; }
 .poet-experiment caption, .poet-experiment th, .poet-experiment td { font-size: .87rem; }
+
+.poet-source { max-width: 52rem; margin-top: 1rem; }
+.poet-source pre {
+  overflow: auto;
+  margin: .5rem 0 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--terminal);
+  font-size: .84rem;
+  line-height: 1.65;
+}
+.poet-source pre:focus-visible { outline-offset: -4px; }
+.poet-source-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.poet-source-links a { color: var(--gold); }
+
+@media (min-width: 1050px) {
+  .poet-examples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 @media (max-width: 750px) {
   .poet-workbench { grid-template-columns: minmax(0, 1fr); }

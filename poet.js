@@ -12,7 +12,7 @@
   const finalPoem = document.getElementById("final-poem");
   const draftPoem = document.getElementById("draft-poem");
   const imageSize = 40;
-  // All example photos are CC0. Wikimedia Commons file names identify the originals.
+  // The Wikimedia Commons example photos are CC0. The egret image is AI-generated.
   const examples = {
     // Pexels-james-wheeler-417074.jpg
     mountains: { scene: "mountains", focus: "山", label: "山湖倒影", alt: "远处群峰映在平静的山湖中" },
@@ -26,10 +26,11 @@
     peach: { scene: "blossoms", focus: "桃", label: "桃花春色", alt: "圆明园枝头的粉色桃花盛开" },
     // Path into the snowy forest (Unsplash).jpg
     snow: { scene: "snow", focus: "雪", label: "雪林小径", alt: "积雪覆盖林间小径，两侧是披着白雪的树木" },
+    egret: { scene: "mountains", focus: "鹭", label: "晨江白鹭", alt: "一只白鹭舒展双翼，从晨雾笼罩的江面上方飞过", file: "egret.png" },
   };
-  // Feature vectors for the six sample photos, grouped by scene.
+  // Feature vectors for the landscape prototypes, grouped by scene.
   const references = {
-    mountains: [[.382, .2112, .1606, .0019], [.2446, .5875, 0, 0]],
+    mountains: [[.382, .2112, .1606, .0019], [.2446, .5875, 0, 0], [.534, .0206, .0013, .0063]],
     moon: [[.1397, .9063, 0, 0]],
     blossoms: [[.5744, .0075, .6406, 0], [.4298, .1013, .2625, .0369]],
     snow: [[.5656, .0638, 0, 0]],
@@ -88,7 +89,7 @@
     input.value = "";
     button.disabled = false;
     const example = examples[key];
-    setPreview("poet-images/" + key + ".jpg", example.alt, example.label);
+    setPreview("poet-images/" + (example.file ?? key + ".jpg"), example.alt, example.label);
     scene.value = example.scene;
     imageStatus.textContent = "使用示例附带的场景标注。导入的图片在浏览器内处理。";
     updateFocus();
@@ -149,6 +150,8 @@
     event.preventDefault();
     renderPoem();
   });
+
+  document.getElementById("poet-generate-source").textContent = Poet.generate.toString().replace(/\n {2}/g, "\n");
 
   const rows = Poet.experiment().map(({ name, count, draft, revised }) => {
     const row = document.createElement("tr");

@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0a0d12">
   <title>人工智能诗人 | 课程作业 | 赵梓皓</title>
   <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="poet.css?v=2">
-  <script defer src="poet-engine.js?v=2"></script>
-  <script defer src="poet.js?v=2"></script>
+  <link rel="stylesheet" href="poet.css?v=3">
+  <script defer src="poet-engine.js?v=3"></script>
+  <script defer src="poet.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -26,6 +26,7 @@
       <p class="project-type">人工智能概论 / 第三篇第 30 节</p>
       <h1>人工智能诗人</h1>
       <p>从一幅图出发，选定一个意象，写成四句七言诗。比较初稿和修订稿，看看格律检查改了什么，哪些判断仍要交给读者。</p>
+      <a class="poet-architecture-link" href="#architecture">查看系统架构与代码</a>
     </header>
 
     <section class="poet-workbench" aria-label="看图作诗演示">
@@ -42,6 +43,7 @@
           <label><input type="radio" name="example" value="sunrise"><span>山间晨光</span></label>
           <label><input type="radio" name="example" value="peach"><span>桃花春色</span></label>
           <label><input type="radio" name="example" value="snow"><span>雪林小径</span></label>
+          <label><input type="radio" name="example" value="egret"><span>晨江白鹭</span></label>
         </fieldset>
         <div class="poet-upload">
           <label for="photo-input">导入自己的图片</label>
@@ -91,14 +93,23 @@
       </section>
     </section>
 
-    <section class="assignment-section" aria-labelledby="method-title">
-      <h2 id="method-title">从图像到诗句</h2>
+    <section class="assignment-section" id="architecture" aria-labelledby="method-title">
+      <h2 id="method-title">系统架构与核心代码</h2>
+      <p>图像分析、候选组句和格律检查都在浏览器内完成。页面把场景、意象和情绪传给生成引擎，并显示初稿、修订稿和检查结果。</p>
       <ol class="network-flow">
-        <li><strong>提取画面线索</strong><span>把图片缩放至 40 × 40，计算平均亮度、暗部占比和两种色彩的占比，再与各场景的样图比较。场景建议可手动纠正。</span></li>
-        <li><strong>按条件组句</strong><span>从该场景的原创句库选取四句初稿。修订稿须包含选定意象，写景和抒怀分别调整结尾两句的排序。</span></li>
-        <li><strong>检查并修订</strong><span>筛选每句七字、第二和第四句用不同同韵字的组合，再检查第 2、4、6 字和末字的平仄。优先少改原句、少用重复字。</span></li>
+        <li><strong>提取画面线索</strong><span>用 Canvas 将图片缩放至 40 × 40，提取亮度、暗部和色彩特征，再与样图比较。场景建议可手动纠正。</span></li>
+        <li><strong>按条件组句</strong><span>从场景句库中抽取四句初稿。修订稿须包含选定意象，写景和抒怀分别调整后两句的排序。</span></li>
+        <li><strong>检查并修订</strong><span>筛选四句七字、二四句押韵且通过声律骨架检查的组合。对候选稿评分时，优先少改原句、少用重复字。</span></li>
       </ol>
       <p>本作业用图像相似度判断场景，用规则和候选排序作诗。颜色相近的图片容易被分到同一类。声律检查覆盖平起首句不入韵的骨架和句库中的字音，完整格律和诗意适合逐首细读。</p>
+      <details class="project-details poet-source">
+        <summary>展开核心生成函数</summary>
+        <pre tabindex="0" aria-label="JavaScript 核心生成函数"><code id="poet-generate-source"></code></pre>
+      </details>
+      <p class="poet-source-links">
+        <a href="./poet-engine.js?v=3">查看完整生成引擎</a>
+        <a href="./poet.js?v=3">查看页面交互代码</a>
+      </p>
     </section>
 
     <section class="assignment-section" aria-labelledby="experiment-title">
