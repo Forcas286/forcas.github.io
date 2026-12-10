@@ -1,24 +1,139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>赵梓皓 · AI 应用个人网站</title>
-<meta http-equiv="refresh" content="0; url=personal-website.html">
-<link rel="canonical" href="personal-website.html">
-<script>
-  location.replace("personal-website.html" + location.search + location.hash);
-</script>
-<style>
-  html,body{height:100%}
-  body{
-    margin:0;display:grid;place-items:center;background:#0a0d12;color:#edeae2;
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-  }
-  a{color:#f0a202}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="赵梓皓的个人网站，记录智能伴学系统和 RL-Fighter 强化学习项目的设计、实现与实验结果。">
+  <meta name="theme-color" content="#0a0d12">
+  <title>赵梓皓 | AI 项目作品集</title>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <p><a href="personal-website.html">进入个人网站</a></p>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header shell">
+    <a class="wordmark" href="./index.html">赵梓皓 <span lang="en">Forcas</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#projects">项目</a>
+      <a href="#agents">关于</a>
+      <a class="nav-secondary" href="./mlp.html">课程作业</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="hero-greeting">你好，我是赵梓皓。</p>
+        <h1 id="hero-title">把 AI 做成<br>能用的东西。</h1>
+      </div>
+      <div>
+        <p class="hero-intro">我用多模态模型做伴学工具，也训练过一个只看画面就能和 Boss 对战的格斗智能体。</p>
+        <a class="primary-link" href="#projects">查看项目</a>
+      </div>
+    </section>
+
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+      <h2 class="projects-title" id="projects-title">项目实践</h2>
+      <div class="project-list">
+        <article class="project-card" id="companion">
+          <div class="project-copy">
+            <p class="project-type">多模态应用 / 团队项目</p>
+            <h3>智能伴学系统</h3>
+            <p>我和同学把学习状态观察、作业批改和错题练习串成一个流程。学生可以拍照提交作业，根据错题接着练同类题。</p>
+          </div>
+          <ol class="learning-flow" aria-label="伴学系统流程">
+            <li><span>1</span><strong>观察</strong><small>摄像头</small></li>
+            <li><span>2</span><strong>批改</strong><small>通义千问</small></li>
+            <li><span>3</span><strong>记错题</strong><small>RAG 入库</small></li>
+            <li><span>4</span><strong>练同类题</strong><small>按错题生成</small></li>
+          </ol>
+          <details class="project-details">
+            <summary>了解伴学流程</summary>
+            <p>学习时，系统用摄像头观察学习状态。提交作业后，通义千问多模态模型通过 API 识别图片并判断答案。系统将错题存入向量库，在后续练习中检索相关记录，再交给模型生成同类题。</p>
+          </details>
+        </article>
+
+        <article class="project-card" id="rlfighter">
+          <div class="project-copy">
+            <p class="project-type">深度强化学习 / 游戏 AI</p>
+            <h3 lang="en">RL-Fighter</h3>
+            <p>我搭建了一个 2D 格斗环境，用 Double DQN 和 Dueling Network 训练智能体，分别用手工特征和游戏画面作为输入。</p>
+            <dl class="fighter-scores" aria-label="项目记录中的最终胜率">
+              <div><dt>手工特征版最终胜率</dt><dd>99<span>%</span></dd></div>
+              <div><dt>像素输入版最终胜率</dt><dd>100<span>%</span></dd></div>
+            </dl>
+          </div>
+          <figure class="training-figure">
+            <figcaption>像素智能体训练胜率</figcaption>
+            <svg class="training-chart" viewBox="0 0 480 240" role="img" aria-labelledby="chart-title chart-desc">
+              <title id="chart-title">像素智能体训练胜率</title>
+              <desc id="chart-desc">里程碑记录显示，第 270 局胜率为 4%，第 311 局为 50%，第 328 局升至 84%，第 390 局达到 100%。</desc>
+              <defs>
+                <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-opacity=".19"/>
+                  <stop offset="1" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g class="chart-grid">
+                <path d="M58 30H455 M58 72H455 M58 114H455 M58 156H455 M58 198H455"/>
+                <path d="M58 30V198 M190 30V198 M322 30V198 M455 30V198"/>
+              </g>
+              <path fill="url(#chart-fill)" d="M58 191 L194 114 L250 57 L455 30 V198 H58 Z"/>
+              <path class="chart-line" d="M58 191 L194 114 L250 57 L455 30"/>
+              <g class="chart-dots">
+                <circle cx="58" cy="191" r="4"/>
+                <circle cx="194" cy="114" r="4"/>
+                <circle cx="250" cy="57" r="6"/>
+                <circle cx="455" cy="30" r="4"/>
+              </g>
+              <g class="chart-labels" text-anchor="end">
+                <text x="46" y="35">100%</text>
+                <text x="46" y="119">50%</text>
+                <text x="46" y="203">0%</text>
+              </g>
+              <g class="chart-labels" text-anchor="middle">
+                <text x="58" y="224">270</text>
+                <text x="190" y="224">310</text>
+                <text x="322" y="224">350</text>
+                <text x="445" y="224">390 局</text>
+              </g>
+              <path class="chart-pointer" d="M255 61l16 15h13"/>
+              <rect class="chart-tag" x="284" y="62" width="69" height="28" rx="6"/>
+              <text class="chart-value" x="318.5" y="81" text-anchor="middle">84%</text>
+            </svg>
+            <p class="chart-note">按训练记录中的胜率里程碑绘制</p>
+          </figure>
+          <details class="project-details">
+            <summary>查看训练方案与结果</summary>
+            <p>环境由 Pygame 和 Gymnasium 搭建，智能体可移动、跳跃、轻攻、重攻和防御。Boss 会随血量切换策略。训练使用目标网络和 5 万条容量的经验回放，Dueling 架构分别估计状态价值和动作优势。</p>
+            <table class="comparison-table">
+              <caption>项目记录中的两种输入方案</caption>
+              <thead><tr><th scope="col">指标</th><th scope="col">手工特征</th><th scope="col">像素输入</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">输入</th><td>14 维向量</td><td>84 × 84 灰度图</td></tr>
+                <tr><th scope="row">网络</th><td>全连接</td><td>CNN</td></tr>
+                <tr><th scope="row">训练时间</th><td>66 分钟</td><td>3.6 小时</td></tr>
+                <tr><th scope="row">参数量</th><td>约 5 万</td><td>约 160 万</td></tr>
+                <tr><th scope="row">单局耗时</th><td>2.6 秒</td><td>12.8 秒</td></tr>
+              </tbody>
+            </table>
+            <p>像素版在第 270 局的胜率为 4%，第 328 局升至 84%，并在第 390 局达到 100%。</p>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="agents" aria-labelledby="about-title">
+      <h2 id="about-title">关于我</h2>
+      <div>
+        <p>我是赵梓皓，关注多模态应用和强化学习。我喜欢把模型放进具体场景，再用运行结果判断下一步该改什么。</p>
+        <p>开发中，我用 Claude Code 辅助拆解需求、实现和调试。伴学系统通过通义千问多模态 API 识别和批改作业。做 RL-Fighter 时，我也用 Claude Code 一起排查了 Q 值发散和像素版收敛慢的问题。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer shell">
+    <span>赵梓皓的个人网站</span>
+    <a href="https://github.com/Forcas286">GitHub</a>
+  </footer>
 </body>
 </html>

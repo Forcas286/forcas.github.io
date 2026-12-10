@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="赵梓皓的 MLP 课程作业：手动定义单隐藏层网络，用 TensorFlow 和 PyTorch 完成 XOR 分类。">
+  <meta name="theme-color" content="#0a0d12">
+  <title>MLP 实现 XOR | 课程作业 | 赵梓皓</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header shell">
+    <a class="wordmark" href="./index.html">赵梓皓 <span lang="en">Forcas</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="./index.html">个人网站</a>
+      <a class="nav-secondary" href="./mlp.html" aria-current="page">课程作业</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell">
+    <header class="assignment-hero" id="mlp">
+      <div>
+        <p class="project-type">课程作业</p>
+        <h1>用 MLP 学会 XOR</h1>
+        <p>手动定义权重和偏置，搭建一个单隐藏层多层感知机。用 TensorFlow 和 PyTorch 各训练一次，让网络学会判断两个二进制输入是否不同。</p>
+        <p class="assignment-meta">赵梓皓 / AI1 班 / 学号 2315404052</p>
+      </div>
+      <div class="truth-panel">
+        <table>
+          <caption>XOR 真值表</caption>
+          <thead><tr><th scope="col">输入 x₁</th><th scope="col">输入 x₂</th><th scope="col">输出</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>0</td><td>1</td><td>1</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </header>
+
+    <section class="assignment-section" aria-labelledby="network-title">
+      <h2 id="network-title">网络怎么学会 XOR</h2>
+      <p>两类样本各占平面中对角线上的两个点，无法用一条直线分开。隐藏层用 Sigmoid 对输入做非线性变换，输出层据此计算属于类别 1 的概率。</p>
+      <ol class="network-flow" aria-label="网络各层">
+        <li><strong>输入层</strong><span>2 个二进制输入</span></li>
+        <li><strong>隐藏层</strong><span>2 个 Sigmoid 神经元</span></li>
+        <li><strong>输出层</strong><span>1 个类别概率</span></li>
+      </ol>
+      <p>训练使用完整的 4 条样本，以二元交叉熵计算损失。Adam 的学习率设为 0.03，更新 300 次。预测时用 0.5 作为分类阈值。</p>
+    </section>
+
+    <section class="assignment-section" aria-labelledby="code-title">
+      <h2 id="code-title">两种框架的实现</h2>
+      <p>两套代码使用相同的初始参数和前向计算。TensorFlow 用 <code>GradientTape</code> 求梯度，PyTorch 调用 <code>loss.backward()</code>。</p>
+      <div class="code-compare">
+        <article class="code-card">
+          <h3 id="tf-title">TensorFlow</h3>
+          <pre tabindex="0" aria-labelledby="tf-title"><code>import tensorflow as tf
+tf.keras.backend.set_floatx("float64")
+# ① 张量：x 有4行样本、每行2个输入 x₁、x₂
+x = tf.constant([[0.,0.],[0.,1.],[1.,0.],[1.,1.]])
+# target 每行1个正确答案：00→0，01→1，10→1，11→0
+target = tf.constant([[0.],[1.],[1.],[0.]])
+
+# ② 模型参数：W、v 是连接权重；b 是偏置
+W = tf.Variable([[2.,-2.],[-2.,2.]])  # 2输入→2隐藏
+b_hidden = tf.Variable([-1.,-1.])
+v = tf.Variable([[3.],[3.]])         # 2隐藏→1输出
+b_output = tf.Variable([-2.5])
+parameters = [W, b_hidden, v, b_output]
+
+optimizer = tf.keras.optimizers.Adam(learning_rate=0.03)
+for epoch in range(1, 301):
+  with tf.GradientTape() as tape:
+    hidden = tf.sigmoid(tf.matmul(x,W)+b_hidden)  # 2个隐藏值
+    logits = tf.matmul(hidden,v)+b_output  # 1个原始输出分数
+
+    # ③ 损失：比较原始分数 logits 与正确答案 target
+    loss = tf.reduce_mean(
+      tf.nn.sigmoid_cross_entropy_with_logits(
+        labels=target, logits=logits))
+
+  # ④ 自动求梯度：每个参数稍变会怎样影响损失？
+  gradients = tape.gradient(loss, parameters)
+
+  # ⑤ 更新参数：Adam 按梯度改变 W、b、v
+  optimizer.apply_gradients(zip(gradients, parameters))
+
+hidden = tf.sigmoid(tf.matmul(x,W)+b_hidden)
+prob = tf.sigmoid(tf.matmul(hidden,v)+b_output)  # 0～1概率
+print(tf.cast(prob >= 0.5, tf.int32).numpy().ravel())</code></pre>
+        </article>
+        <article class="code-card">
+          <h3 id="torch-title">PyTorch</h3>
+          <pre tabindex="0" aria-labelledby="torch-title"><code>import torch
+import torch.nn.functional as F
+torch.set_default_dtype(torch.float64)
+# ① 张量：x 有4行样本、每行2个输入 x₁、x₂
+x = torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]])
+# target 每行1个正确答案：00→0，01→1，10→1，11→0
+target = torch.tensor([[0.],[1.],[1.],[0.]])
+
+# ② 模型参数：Parameter 表示这些数可由训练更新
+W = torch.nn.Parameter(torch.tensor([[2.,-2.],[-2.,2.]]))
+b_hidden = torch.nn.Parameter(torch.tensor([-1.,-1.]))
+v = torch.nn.Parameter(torch.tensor([[3.],[3.]]))
+b_output = torch.nn.Parameter(torch.tensor([-2.5]))
+parameters = [W, b_hidden, v, b_output]
+
+optimizer = torch.optim.Adam(parameters, lr=0.03)
+for epoch in range(1, 301):
+  optimizer.zero_grad(set_to_none=True)  # 清旧梯度
+  hidden = torch.sigmoid(x @ W + b_hidden)  # 2个隐藏值
+  logits = hidden @ v + b_output  # 1个原始输出分数
+
+  # ③ 损失：比较原始分数 logits 与正确答案 target
+  loss = F.binary_cross_entropy_with_logits(
+    logits, target)
+
+  # ④ 自动求梯度：把各参数的梯度写入 .grad
+  loss.backward()
+
+  # ⑤ 更新参数：Adam 读取梯度并改变参数
+  optimizer.step()
+
+with torch.no_grad():
+  hidden = torch.sigmoid(x @ W + b_hidden)
+  prob = torch.sigmoid(hidden @ v + b_output)  # 0～1概率
+  print((prob >= 0.5).int().flatten().tolist())</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="assignment-section assignment-result" aria-labelledby="result-title">
+      <h2 id="result-title">实验结果</h2>
+      <p>两套实现的分类结果都是 <code>[0, 1, 1, 0]</code>，4 个输入组合全部预测正确。实验完整展示了从前向计算、损失计算到自动求导和参数更新的训练过程。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer shell">
+    <span>赵梓皓的课程作业</span>
+    <a href="./index.html">返回个人网站</a>
+  </footer>
+</body>
+</html>
