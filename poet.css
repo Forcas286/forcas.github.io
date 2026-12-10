@@ -51,8 +51,8 @@
 }
 
 .poet-examples {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .4rem;
   min-width: 0;
   margin: 1rem 0;
@@ -69,7 +69,6 @@
 .poet-examples label { position: relative; cursor: pointer; }
 .poet-examples input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .poet-examples span, .poet-upload input::file-selector-button {
-  display: inline-block;
   padding: .35rem .6rem;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -78,6 +77,7 @@
   font: inherit;
 }
 
+.poet-examples span { display: block; text-align: center; font-size: .88rem; }
 .poet-examples input:checked + span { color: var(--ink); background: var(--gold); border-color: var(--gold); }
 .poet-examples input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 .poet-upload label, .poet-upload input { display: block; }
@@ -149,9 +149,6 @@
 .draft-poem p { letter-spacing: .055em; }
 .poet-experiment { max-width: 46rem; margin-top: 1rem; font-variant-numeric: tabular-nums; }
 .poet-experiment caption, .poet-experiment th, .poet-experiment td { font-size: .87rem; }
-.poet-references ul { margin: .65rem 0 0; padding-inline-start: 1.25rem; }
-.poet-references li { margin-top: .3rem; color: var(--muted); }
-.poet-references a { color: var(--gold); }
 
 @media (max-width: 750px) {
   .poet-workbench { grid-template-columns: minmax(0, 1fr); }

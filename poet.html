@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0a0d12">
   <title>人工智能诗人 | 课程作业 | 赵梓皓</title>
   <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="poet.css">
-  <script defer src="poet-engine.js"></script>
-  <script defer src="poet.js"></script>
+  <link rel="stylesheet" href="poet.css?v=2">
+  <script defer src="poet-engine.js?v=2"></script>
+  <script defer src="poet.js?v=2"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -39,6 +39,9 @@
           <label><input type="radio" name="example" value="mountains" checked><span>山湖倒影</span></label>
           <label><input type="radio" name="example" value="moon"><span>湖上明月</span></label>
           <label><input type="radio" name="example" value="blossoms"><span>樱树初花</span></label>
+          <label><input type="radio" name="example" value="sunrise"><span>山间晨光</span></label>
+          <label><input type="radio" name="example" value="peach"><span>桃花春色</span></label>
+          <label><input type="radio" name="example" value="snow"><span>雪林小径</span></label>
         </fieldset>
         <div class="poet-upload">
           <label for="photo-input">导入自己的图片</label>
@@ -51,6 +54,7 @@
               <option value="mountains">山水</option>
               <option value="moon">月夜</option>
               <option value="blossoms">春花</option>
+              <option value="snow">雪景</option>
             </select>
           </label>
           <label>突出意象
@@ -90,7 +94,7 @@
     <section class="assignment-section" aria-labelledby="method-title">
       <h2 id="method-title">从图像到诗句</h2>
       <ol class="network-flow">
-        <li><strong>提取画面线索</strong><span>把图片缩放至 40 × 40，计算平均亮度、暗部占比和两种色彩的占比，再与三张样图比较。场景建议可手动纠正。</span></li>
+        <li><strong>提取画面线索</strong><span>把图片缩放至 40 × 40，计算平均亮度、暗部占比和两种色彩的占比，再与各场景的样图比较。场景建议可手动纠正。</span></li>
         <li><strong>按条件组句</strong><span>从该场景的原创句库选取四句初稿。修订稿须包含选定意象，写景和抒怀分别调整结尾两句的排序。</span></li>
         <li><strong>检查并修订</strong><span>筛选每句七字、第二和第四句用不同同韵字的组合，再检查第 2、4、6 字和末字的平仄。优先少改原句、少用重复字。</span></li>
       </ol>
@@ -107,17 +111,6 @@
       </table>
       <p>在山湖示例的一组结果中，修订稿的「青山倒影浮清渚」对应画面里的倒影，结句「渔歌唱破满湖风」则补入了照片无法证实的声音。两句都通过形式检查，贴图程度仍然有差别。</p>
       <p>比较诗意时，可把两首诗匿名并排阅读，分别判断意象是否贴图、情绪是否连贯、结句是否有余味。</p>
-    </section>
-
-    <section class="assignment-section poet-references" aria-labelledby="sources-title">
-      <h2 id="sources-title">参考资料</h2>
-      <ul>
-        <li><a href="https://zhumy.github.io/Introduction_to_Artificial_Intelligence/#chapter-30">《人工智能概论》第三篇第 30 节「人工智能诗人」</a></li>
-        <li><a href="https://aclanthology.org/2025.acl-long.56/">BIPro（ACL 2025）</a>，参考生成后检查和迭代修订的思路。</li>
-        <li><a href="https://www.clnews.cn/content/2015/03/20/6556857.html">平水韵韵部参考</a></li>
-      </ul>
-      <p>示例图片均为 CC0，来自 Wikimedia Commons。<a href="https://commons.wikimedia.org/wiki/File:Pexels-james-wheeler-417074.jpg">山湖倒影</a>由 James Wheeler 拍摄，<a href="https://commons.wikimedia.org/wiki/File:Lake_Dal_on_a_moonlit_night.jpg">湖上明月</a>由 Debapriya Hore 拍摄，<a href="https://commons.wikimedia.org/wiki/File:Young_Cherry_Blossom.jpg">樱树初花</a>由 FNeill 拍摄。</p>
-      <p><a href="./poet-engine.js">查看生成与检查源码</a></p>
     </section>
   </main>
 

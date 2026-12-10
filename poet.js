@@ -12,11 +12,27 @@
   const finalPoem = document.getElementById("final-poem");
   const draftPoem = document.getElementById("draft-poem");
   const imageSize = 40;
-  // Feature vectors measured from the three included pictures using the same sampling code.
+  // All example photos are CC0. Wikimedia Commons file names identify the originals.
+  const examples = {
+    // Pexels-james-wheeler-417074.jpg
+    mountains: { scene: "mountains", focus: "山", label: "山湖倒影", alt: "远处群峰映在平静的山湖中" },
+    // Lake Dal on a moonlit night.jpg
+    moon: { scene: "moon", focus: "月", label: "湖上明月", alt: "夜幕下，月光在湖面留下倒影" },
+    // Young Cherry Blossom.jpg
+    blossoms: { scene: "blossoms", focus: "花", label: "樱树初花", alt: "春天的樱树枝头开着几簇浅色花朵" },
+    // Sunrise by the mountains and the clouds.jpg
+    sunrise: { scene: "mountains", focus: "霞", label: "山间晨光", alt: "清晨天际泛着霞光，云层下是连绵的山峦" },
+    // Peach blossoms, Old Summer Palace.jpg
+    peach: { scene: "blossoms", focus: "桃", label: "桃花春色", alt: "圆明园枝头的粉色桃花盛开" },
+    // Path into the snowy forest (Unsplash).jpg
+    snow: { scene: "snow", focus: "雪", label: "雪林小径", alt: "积雪覆盖林间小径，两侧是披着白雪的树木" },
+  };
+  // Feature vectors for the six sample photos, grouped by scene.
   const references = {
-    mountains: [.382, .2112, .1606, .0019],
-    moon: [.1397, .9063, 0, 0],
-    blossoms: [.5744, .0075, .6406, 0],
+    mountains: [[.382, .2112, .1606, .0019], [.2446, .5875, 0, 0]],
+    moon: [[.1397, .9063, 0, 0]],
+    blossoms: [[.5744, .0075, .6406, 0], [.4298, .1013, .2625, .0369]],
+    snow: [[.5656, .0638, 0, 0]],
   };
   let selectedImage = 0;
   let previewUrl;
@@ -71,11 +87,12 @@
     selectedImage++;
     input.value = "";
     button.disabled = false;
-    const example = Poet.scenes[key];
-    setPreview("poet-images/" + example.image, example.alt, example.label);
-    scene.value = key;
+    const example = examples[key];
+    setPreview("poet-images/" + key + ".jpg", example.alt, example.label);
+    scene.value = example.scene;
     imageStatus.textContent = "使用示例附带的场景标注。导入的图片在浏览器内处理。";
     updateFocus();
+    focus.value = example.focus;
     renderPoem();
   }
 
