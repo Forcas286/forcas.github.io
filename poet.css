@@ -166,10 +166,6 @@
 .poet-source-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
 .poet-source-links a { color: var(--gold); }
 
-@media (min-width: 1050px) {
-  .poet-examples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
 @media (max-width: 750px) {
   .poet-workbench { grid-template-columns: minmax(0, 1fr); }
   .poet-output { min-height: 0; padding-block: .8rem 1.15rem; }
